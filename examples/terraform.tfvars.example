@@ -1,0 +1,31 @@
+# Hetzner Cloud API Token
+# Get this from: https://console.hetzner.cloud/ -> Security -> API Tokens
+hcloud_token = "your_hetzner_api_token_here"
+
+# SSH Key IDs from Hetzner Cloud Console
+# Find your SSH key ID at: https://console.hetzner.cloud/ -> Security -> SSH Keys
+# Or use: curl -H "Authorization: Bearer $HCLOUD_TOKEN" https://api.hetzner.cloud/v1/ssh_keys
+ssh_key_ids = [123456]  # Replace with your SSH key ID
+
+# Environment name (dev, staging, prod)
+environment = "dev"
+
+# Cluster name prefix
+cluster_name = "k8s-cluster"
+
+# Number of worker nodes
+worker_count = 2
+
+# Server type (see Hetzner pricing for options)
+# Common options:
+#   cx11: 1 CPU, 2GB RAM, 20GB disk (~€3.29/month)
+#   cx21: 2 CPU, 4GB RAM, 40GB disk (~€4.90/month)
+#   cx23: 2 CPU, 4GB RAM, 40GB disk (~€4.90/month)
+#   cax11: 2 CPU, 4GB RAM, 40GB disk (~€3.95/month)
+#   cax21: 4 CPU, 8GB RAM, 80GB disk (~€7.90/month)
+server_type = "cx23"
+
+# Hetzner Cloud location
+# Options: fsn1 (Falkenstein), nbg1 (Nuremberg), hel1 (Helsinki), ash (Ashburn), hil (Hillsboro)
+location = "fsn1"
+

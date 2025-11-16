@@ -1,0 +1,38 @@
+#cloud-config
+packages:
+  - curl
+  - python3
+users:
+  - name: cluster
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    # Copy SSH keys from root user
+    ssh_authorized_keys: []
+write_files:
+  - path: /tmp/serve-token.sh
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      # Wait for k3s to be ready and token to exist
+      until [ -f /var/lib/rancher/k3s/server/node-token ]; do
+        sleep 2
+      done
+      # Copy token to /tmp and serve it on private network
+      cp /var/lib/rancher/k3s/server/node-token /tmp/node-token
+      chmod 644 /tmp/node-token
+      cd /tmp
+      python3 -m http.server 8080 --bind ${master_ip} &
+runcmd:
+  - apt-get update -y
+  - |
+    # Copy SSH keys from root to cluster user
+    mkdir -p /home/cluster/.ssh
+    cp -r /root/.ssh/authorized_keys* /home/cluster/.ssh/ 2>/dev/null || true
+    chown -R cluster:cluster /home/cluster/.ssh
+    chmod 700 /home/cluster/.ssh
+    chmod 600 /home/cluster/.ssh/authorized_keys* 2>/dev/null || true
+  - curl https://get.k3s.io | INSTALL_K3S_EXEC="--disable traefik --disable-cloud-controller --kubelet-arg cloud-provider=external" sh -
+  - chown cluster:cluster /etc/rancher/k3s/k3s.yaml
+  - chown cluster:cluster /var/lib/rancher/k3s/server/node-token
+  - /tmp/serve-token.sh
+

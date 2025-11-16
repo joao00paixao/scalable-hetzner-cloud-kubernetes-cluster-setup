@@ -1,0 +1,33 @@
+#cloud-config
+packages:
+  - curl
+users:
+  - name: cluster
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    # Copy SSH keys from root user
+    ssh_authorized_keys: []
+write_files:
+  - path: /tmp/fetch-token.sh
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      # Wait for master node to be ready and serve the token
+      until curl -s http://${master_ip}:8080/node-token > /tmp/k3s-token && [ -s /tmp/k3s-token ]; do
+        echo "Waiting for master node token..."
+        sleep 5
+      done
+      echo "Token fetched successfully"
+runcmd:
+  - apt-get update -y
+  - |
+    # Copy SSH keys from root to cluster user
+    mkdir -p /home/cluster/.ssh
+    cp -r /root/.ssh/authorized_keys* /home/cluster/.ssh/ 2>/dev/null || true
+    chown -R cluster:cluster /home/cluster/.ssh
+    chmod 700 /home/cluster/.ssh
+    chmod 600 /home/cluster/.ssh/authorized_keys* 2>/dev/null || true
+  - /tmp/fetch-token.sh
+  - |
+    curl https://get.k3s.io | INSTALL_K3S_EXEC="agent" K3S_URL="https://${master_ip}:6443" K3S_TOKEN="$(cat /tmp/k3s-token)" sh -
+
